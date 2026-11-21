@@ -22,16 +22,16 @@ fun main(args: Array<String>) {
     File(root, actualOutput).mkdirs()
     val infrastructure = MongoInfrastructure(root, experiment.mongo)
     var currentEnvironment: Pair<Int, NetworkProfile>? = null
-    var measuredRtt = 0.0
+    var measuredRtt = emptyMap<String, Double>()
 
     runs.forEachIndexed { index, original ->
         val environment = original.dataNodes to original.network
         if (environment != currentEnvironment) {
             measuredRtt = infrastructure.prepare(original.dataNodes, original.network)
             currentEnvironment = environment
-            println("Network ${original.network.name}: measured RTT ${"%.2f".format(measuredRtt)} ms")
+            println("Network ${original.network.name}: measured RTT ${measuredRtt.mapValues { "%.2f".format(it.value) }} ms")
         }
-        val spec = original.copy(measuredRttMs = measuredRtt)
+        val spec = original.copy(measuredRttMsByPair = measuredRtt)
         println("[${index + 1}/${runs.size}] ${spec.label}")
         infrastructure.applySupplementary(spec)
         val specFile = File(runtime, "current-run.json")

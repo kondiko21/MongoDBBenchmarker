@@ -1,0 +1,18 @@
+topologies: [3]
+
+networkProfiles:
+  - name: asymmetric
+    latencyMs: 0
+    jitterMs: 0
+    linkOverrides:
+      - { nodeA: 1, nodeB: 2, latencyMs: 5, jitterMs: 0 }
+      - { nodeA: 1, nodeB: 3, latencyMs: 50, jitterMs: 0 }
+      - { nodeA: 2, nodeB: 3, latencyMs: 50, jitterMs: 0 }
+
+writeConcerns: ["1", majority]
+readConcerns: [local]
+readPreferences: [primary]
+concurrency: [1]
+
+excludedCombinations:
+  - { readPreference: secondary, readConcern: linearizable }

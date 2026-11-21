@@ -11,6 +11,10 @@ Orkiestrator służy do badania wpływu ustawień spójności MongoDB na wydajno
 - kontrolowane latency i jitter pomiędzy węzłami przez `tc netem`;
 - współbieżność klienta.
 
+Hipotezy zapisane przed kolejnymi pomiarami znajdują się w [docs/hypotheses.md](docs/hypotheses.md).
+Oprócz profili równomiernych dostępny jest profil asymetryczny z różnym opóźnieniem dla każdej
+pary węzłów. Dla każdego profilu wynik zawiera średnie RTT wszystkich par węzłów.
+
 ## Eksperymenty
 
 Główny eksperyment `performance` wykonuje w każdym przebiegu kontrolowaną mieszaninę operacji:

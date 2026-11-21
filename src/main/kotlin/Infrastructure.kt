@@ -21,7 +21,7 @@ class MongoInfrastructure(
     private var topology: Int? = null
     private var network: NetworkProfile? = null
 
-    fun prepare(dataNodes: Int, profile: NetworkProfile): Double {
+    fun prepare(dataNodes: Int, profile: NetworkProfile): Map<String, Double> {
         if (topology != dataNodes || !containersRunning(dataNodes)) {
             recreate(dataNodes)
             topology = dataNodes
@@ -32,7 +32,7 @@ class MongoInfrastructure(
             network = profile
         }
         assertHealthy(dataNodes)
-        return measureRtt()
+        return measureRtt(dataNodes)
     }
 
     fun runWorker(specFileName: String) {
@@ -119,21 +119,36 @@ class MongoInfrastructure(
         for (node in 1..dataNodes) {
             val reset = "tc qdisc del dev eth0 root 2>/dev/null || true"
             runner.run("docker", "exec", "mongo$node", "sh", "-c", reset, quiet = true)
-            if (profile.latencyMs == 0 && profile.jitterMs == 0) continue
-            val peers = (1..dataNodes).filter { it != node }.joinToString("; ") { peer ->
-                "tc filter add dev eth0 protocol ip parent 1:0 prio 3 u32 match ip dst 172.28.0.${10 + peer}/32 flowid 1:3"
-            }
-            val jitter = if (profile.jitterMs > 0) " ${profile.jitterMs}ms distribution normal" else ""
-            val script = "tc qdisc add dev eth0 root handle 1: prio; " +
-                "tc qdisc add dev eth0 parent 1:3 handle 30: netem delay ${profile.latencyMs}ms$jitter; $peers"
+            val script = networkScript(node, dataNodes, profile) ?: continue
             runner.run("docker", "exec", "mongo$node", "sh", "-c", script, quiet = true)
         }
     }
 
-    private fun measureRtt(): Double {
-        val output = runner.run("docker", "exec", "mongo1", "ping", "-c", "5", "-q", "mongo2", quiet = true)
+    private fun measureRtt(dataNodes: Int): Map<String, Double> = nodePairs(dataNodes).associate { (nodeA, nodeB) ->
+        val output = runner.run("docker", "exec", "mongo$nodeA", "ping", "-c", "5", "-q", "mongo$nodeB", quiet = true)
         val line = output.lineSequence().firstOrNull { it.contains("min/avg/max") }
             ?: error("Could not parse control RTT from ping output:\n$output")
-        return line.substringAfter("=").trim().substringBefore(" ms").split("/")[1].toDouble()
+        val average = line.substringAfter("=").trim().substringBefore(" ms").split("/")[1].toDouble()
+        "mongo$nodeA-mongo$nodeB" to average
     }
+}
+
+internal fun nodePairs(dataNodes: Int): List<Pair<Int, Int>> =
+    (1..dataNodes).flatMap { nodeA -> ((nodeA + 1)..dataNodes).map { nodeB -> nodeA to nodeB } }
+
+internal fun networkScript(node: Int, dataNodes: Int, profile: NetworkProfile): String? {
+    val delayedPeers = (1..dataNodes).filter { it != node }.mapNotNull { peer ->
+        val (latency, jitter) = profile.settingsFor(node, peer)
+        if (latency == 0 && jitter == 0) null else Triple(peer, latency, jitter)
+    }
+    if (delayedPeers.isEmpty()) return null
+    val commands = mutableListOf("tc qdisc add dev eth0 root handle 1: prio bands 16")
+    delayedPeers.forEachIndexed { index, (peer, latency, jitterMs) ->
+        val band = index + 2
+        val handle = (index + 2) * 10
+        val jitter = if (jitterMs > 0) " ${jitterMs}ms distribution normal" else ""
+        commands += "tc qdisc add dev eth0 parent 1:$band handle $handle: netem delay ${latency}ms$jitter"
+        commands += "tc filter add dev eth0 protocol ip parent 1:0 prio 3 u32 match ip dst 172.28.0.${10 + peer}/32 flowid 1:$band"
+    }
+    return commands.joinToString("; ")
 }

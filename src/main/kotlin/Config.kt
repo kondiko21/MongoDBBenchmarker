@@ -44,8 +44,17 @@ class ConfigLoader(private val root: File) {
         val matrix = ParameterMatrix(
             topologies = parameters.list("topologies").map { it.toString().toInt() },
             networkProfiles = parameters.list("networkProfiles").map { raw ->
+                @Suppress("UNCHECKED_CAST")
                 val value = raw as Map<String, Any>
-                NetworkProfile(value.string("name"), value.int("latencyMs"), value.int("jitterMs"))
+                val overrides = value.optionalList("linkOverrides").orEmpty().map { linkRaw ->
+                    @Suppress("UNCHECKED_CAST")
+                    val link = linkRaw as Map<String, Any>
+                    NetworkLinkOverride(
+                        link.int("nodeA"), link.int("nodeB"),
+                        link.int("latencyMs"), link.int("jitterMs")
+                    )
+                }
+                NetworkProfile(value.string("name"), value.int("latencyMs"), value.int("jitterMs"), overrides)
             },
             writeConcerns = parameters.list("writeConcerns").map(Any::toString),
             readConcerns = parameters.list("readConcerns").map(Any::toString),
@@ -75,7 +84,11 @@ class ConfigLoader(private val root: File) {
         require(matrix.writeConcerns.isNotEmpty() && matrix.writeConcerns.all { it == "1" || it == "majority" }) {
             "writeConcerns supports only 1 and majority"
         }
-        require(matrix.networkProfiles.isNotEmpty() && matrix.networkProfiles.all { it.latencyMs >= 0 && it.jitterMs >= 0 })
+        require(matrix.networkProfiles.isNotEmpty() && matrix.networkProfiles.all { profile ->
+            profile.latencyMs >= 0 && profile.jitterMs >= 0 &&
+                profile.linkOverrides.all { it.nodeA > 0 && it.nodeB > 0 && it.nodeA != it.nodeB && it.latencyMs >= 0 && it.jitterMs >= 0 } &&
+                profile.linkOverrides.map { minOf(it.nodeA, it.nodeB) to maxOf(it.nodeA, it.nodeB) }.distinct().size == profile.linkOverrides.size
+        }) { "network profiles must contain non-negative delays and unique node pairs" }
         require(matrix.concurrency.isNotEmpty() && matrix.concurrency.all { it > 0 })
         require(experiment.repetitions > 0 && experiment.durationSeconds > 0 && experiment.warmupSeconds >= 0)
         require(experiment.dataset.initialDocuments > 0 && experiment.dataset.registerCount > 0)
@@ -209,12 +222,16 @@ private fun spec(
     concurrency = concurrency, repetition = repetition,
     durationSeconds = experiment.durationSeconds, warmupSeconds = experiment.warmupSeconds,
     randomSeed = experiment.randomSeed, dataset = experiment.dataset, workload = experiment.workload,
-    outputDirectory = experiment.outputDirectory, measuredRttMs = 0.0
+    outputDirectory = experiment.outputDirectory, measuredRttMsByPair = emptyMap()
 )
 
 fun RunSpec.toDocument(): Document = Document()
     .append("runId", runId).append("suite", suite.name).append("dataNodes", dataNodes)
-    .append("network", Document("name", network.name).append("latencyMs", network.latencyMs).append("jitterMs", network.jitterMs))
+    .append("network", Document("name", network.name).append("latencyMs", network.latencyMs).append("jitterMs", network.jitterMs)
+        .append("linkOverrides", network.linkOverrides.map {
+            Document("nodeA", it.nodeA).append("nodeB", it.nodeB)
+                .append("latencyMs", it.latencyMs).append("jitterMs", it.jitterMs)
+        }))
     .append("writeConcern", writeConcern)
     .append("readScenario", readScenario?.let { Document("name", it.name).append("preference", it.preference).append("concern", it.concern) })
     .append("supplementaryVariant", supplementaryVariant?.let {
@@ -226,7 +243,7 @@ fun RunSpec.toDocument(): Document = Document()
     .append("concurrency", concurrency).append("repetition", repetition)
     .append("durationSeconds", durationSeconds).append("warmupSeconds", warmupSeconds)
     .append("randomSeed", randomSeed).append("outputDirectory", outputDirectory)
-    .append("measuredRttMs", measuredRttMs)
+    .append("measuredRttMsByPair", Document(measuredRttMsByPair))
     .append("workload", Document("readRatio", workload.readRatio).append("insertRatio", workload.insertRatio).append("updateRatio", workload.updateRatio))
     .append("dataset", Document("initialDocuments", dataset.initialDocuments)
         .append("documentSizeBytes", dataset.documentSizeBytes).append("batchSize", dataset.batchSize)
@@ -241,7 +258,12 @@ fun runSpecFromJson(json: String): RunSpec {
     val workload = d.get("workload", Document::class.java)
     return RunSpec(
         runId = d.getString("runId"), suite = Suite.valueOf(d.getString("suite")), dataNodes = d.getInteger("dataNodes"),
-        network = NetworkProfile(n.getString("name"), n.getInteger("latencyMs"), n.getInteger("jitterMs")),
+        network = NetworkProfile(
+            n.getString("name"), n.getInteger("latencyMs"), n.getInteger("jitterMs"),
+            n.getList("linkOverrides", Document::class.java).orEmpty().map {
+                NetworkLinkOverride(it.getInteger("nodeA"), it.getInteger("nodeB"), it.getInteger("latencyMs"), it.getInteger("jitterMs"))
+            }
+        ),
         writeConcern = d.getString("writeConcern"),
         readScenario = r?.let { ReadScenario(it.getString("name"), it.getString("preference"), it.getString("concern")) },
         supplementaryVariant = supplementary?.let {
@@ -254,7 +276,8 @@ fun runSpecFromJson(json: String): RunSpec {
         concurrency = d.number("concurrency").toInt(), repetition = d.number("repetition").toInt(),
         durationSeconds = d.number("durationSeconds").toLong(), warmupSeconds = d.number("warmupSeconds").toLong(),
         randomSeed = d.getInteger("randomSeed"), outputDirectory = d.getString("outputDirectory"),
-        measuredRttMs = d.number("measuredRttMs").toDouble(),
+        measuredRttMsByPair = d.get("measuredRttMsByPair", Document::class.java)
+            ?.mapValues { (_, value) -> (value as Number).toDouble() }.orEmpty(),
         dataset = DatasetSettings(ds.getInteger("initialDocuments"), ds.getInteger("documentSizeBytes"), ds.getInteger("batchSize"), ds.getInteger("registerCount")),
         workload = WorkloadSettings(workload.number("readRatio").toDouble(), workload.number("insertRatio").toDouble(), workload.number("updateRatio").toDouble())
     )

@@ -29,11 +29,30 @@ class ExperimentTest {
     @Test
     fun `run spec JSON round trip preserves scientific parameters`() {
         val spec = RunSpec(
-            "id", Suite.FRESHNESS, 5, NetworkProfile("medium", 20, 10), "majority",
+            "id", Suite.FRESHNESS, 5, NetworkProfile("asymmetric", 0, 0, listOf(NetworkLinkOverride(1, 2, 5, 0))), "majority",
             ReadScenario("secondary-majority", "secondary", "majority"), null, 16, 3, 30, 10, 42,
-            DatasetSettings(1000, 4096, 100, 10), WorkloadSettings(0.5, 0.25, 0.25), "results/test", 40.2
+            DatasetSettings(1000, 4096, 100, 10), WorkloadSettings(0.5, 0.25, 0.25), "results/test",
+            mapOf("mongo1-mongo2" to 10.2, "mongo1-mongo3" to 100.4)
         )
         assertEquals(spec, runSpecFromJson(spec.toDocument().toJson()))
+    }
+
+    @Test
+    fun `asymmetric profile applies different delays to node pairs`() {
+        val profile = NetworkProfile("asymmetric", 0, 0, listOf(
+            NetworkLinkOverride(1, 2, 5, 0),
+            NetworkLinkOverride(1, 3, 50, 0),
+            NetworkLinkOverride(2, 3, 50, 0)
+        ))
+
+        val script = requireNotNull(networkScript(1, 3, profile))
+
+        assertTrue(script.contains("delay 5ms"))
+        assertTrue(script.contains("dst 172.28.0.12/32"))
+        assertTrue(script.contains("delay 50ms"))
+        assertTrue(script.contains("dst 172.28.0.13/32"))
+        assertEquals(3, nodePairs(3).size)
+        assertEquals(10, nodePairs(5).size)
     }
 
     @Test

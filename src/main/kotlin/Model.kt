@@ -2,7 +2,26 @@ package org.example
 
 enum class Suite { PERFORMANCE, FRESHNESS, SUPPLEMENTARY }
 
-data class NetworkProfile(val name: String, val latencyMs: Int, val jitterMs: Int)
+data class NetworkLinkOverride(
+    val nodeA: Int,
+    val nodeB: Int,
+    val latencyMs: Int,
+    val jitterMs: Int
+)
+
+data class NetworkProfile(
+    val name: String,
+    val latencyMs: Int,
+    val jitterMs: Int,
+    val linkOverrides: List<NetworkLinkOverride> = emptyList()
+) {
+    fun settingsFor(nodeA: Int, nodeB: Int): Pair<Int, Int> {
+        val override = linkOverrides.firstOrNull {
+            (it.nodeA == nodeA && it.nodeB == nodeB) || (it.nodeA == nodeB && it.nodeB == nodeA)
+        }
+        return (override?.latencyMs ?: latencyMs) to (override?.jitterMs ?: jitterMs)
+    }
+}
 
 data class ReadScenario(val name: String, val preference: String, val concern: String)
 
@@ -76,7 +95,7 @@ data class RunSpec(
     val dataset: DatasetSettings,
     val workload: WorkloadSettings,
     val outputDirectory: String,
-    val measuredRttMs: Double
+    val measuredRttMsByPair: Map<String, Double>
 ) {
     val label: String
         get() = listOfNotNull(
