@@ -51,6 +51,12 @@ Smoke test sprawdzający całą ścieżkę na małej macierzy (jego wyników nie
 ./gradlew run --args="--config=config/smoke-experiment.yml"
 ```
 
+Pilotaż obejmujący 3 węzły, profile local i medium oraz wszystkie poprawne scenariusze spójności:
+
+```bash
+./gradlew run --args="--config=config/pilot-experiment.yml"
+```
+
 Główny eksperyment wydajnościowy:
 
 ```bash

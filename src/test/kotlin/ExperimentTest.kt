@@ -27,6 +27,20 @@ class ExperimentTest {
     }
 
     @Test
+    fun `pilot configuration creates local and medium matrix`() {
+        val root = File(System.getProperty("user.dir"))
+        val (experiment, matrix) = ConfigLoader(root).load(File(root, "config/pilot-experiment.yml"))
+        val runs = buildRuns(experiment, matrix)
+
+        assertEquals(120, runs.size)
+        assertEquals(setOf(Suite.PERFORMANCE, Suite.FRESHNESS), runs.map { it.suite }.toSet())
+        assertEquals(setOf(3), runs.map { it.dataNodes }.toSet())
+        assertEquals(setOf("local", "medium"), runs.map { it.network.name }.toSet())
+        assertEquals(setOf(1), runs.map { it.concurrency }.toSet())
+        assertTrue(runs.none { it.readScenario?.concern == "linearizable" && it.readScenario.preference != "primary" })
+    }
+
+    @Test
     fun `run spec JSON round trip preserves scientific parameters`() {
         val spec = RunSpec(
             "id", Suite.FRESHNESS, 5, NetworkProfile("asymmetric", 0, 0, listOf(NetworkLinkOverride(1, 2, 5, 0))), "majority",
