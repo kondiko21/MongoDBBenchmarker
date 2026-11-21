@@ -51,6 +51,11 @@ Smoke test sprawdzający całą ścieżkę na małej macierzy (jego wyników nie
 ./gradlew run --args="--config=config/smoke-experiment.yml"
 ```
 
+Smoke test celowo używa jednego rejestru oraz wyraźnego opóźnienia replikacji. Dzięki temu krótki
+przebieg powinien wykazać nieaktualne odczyty dla `secondary + local`, a jednocześnie nie powinien
+wykazać ich dla `primary + local`. Przykładowy zweryfikowany przebieg opisano w
+[raporcie JSON wygenerowanym przez `analyze_freshness.py`](docs/smoke-test-freshness-report.json).
+
 Pilotaż obejmujący 3 węzły, profile local i medium oraz wszystkie poprawne scenariusze spójności:
 
 ```bash

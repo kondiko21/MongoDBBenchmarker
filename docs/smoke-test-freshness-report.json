@@ -1,0 +1,844 @@
+{
+  "acceptance": {
+    "passed": true,
+    "checks": {
+      "secondaryLocalWithDelayWasMeasured": true,
+      "secondaryLocalWithDelayShowsStaleReads": true,
+      "primaryLocalWasMeasured": true,
+      "primaryLocalShowsNoStaleReads": true,
+      "writtenVersionsAreStrictlyMonotonic": true,
+      "historyHasNoOperationErrors": true,
+      "operationIdsAreUnique": true,
+      "operationTimeIntervalsAreValid": true
+    },
+    "evidence": {
+      "secondaryLocalDelayedRuns": 2,
+      "secondaryLocalDelayedReads": 96,
+      "secondaryLocalDelayedStaleReads": 7,
+      "primaryLocalRuns": 2,
+      "primaryLocalReads": 96,
+      "primaryLocalStaleReads": 0,
+      "nonMonotonicWrites": 0,
+      "operationErrors": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0
+    },
+    "classificationRule": "A read is stale iff it observes a version lower than the newest successful write to the same key whose endedNs is not later than the read's startedNs."
+  },
+  "runs": [
+    {
+      "runId": "79897632-815b-4b42-8675-2d26dff46c1b",
+      "file": "freshness-n3-delayed-w-1-primary-linearizable-c1-r1-history.jsonl",
+      "readPreference": "primary",
+      "readConcern": "linearizable",
+      "writeConcern": "1",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 48,
+      "writeErrors": 0,
+      "successfulReads": 13,
+      "readErrors": 0,
+      "staleReads": 0,
+      "staleReadPercent": 0.0,
+      "futureOrOverlappingReads": 12,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 0.0,
+      "p95VersionLag": 0.0,
+      "p99VersionLag": 0.0,
+      "maxVersionLag": 0,
+      "p50StalenessMs": 0.0,
+      "p95StalenessMs": 0.0,
+      "p99StalenessMs": 0.0,
+      "readsBeforeFirstCompletedWrite": 1,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 11,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 16,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 28,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 35,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 60,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 74,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 76,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 85,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 94,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 99,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": []
+    },
+    {
+      "runId": "3bfe0bd4-39b0-4bc1-8600-03fec478776e",
+      "file": "freshness-n3-delayed-w-1-primary-local-c1-r1-history.jsonl",
+      "readPreference": "primary",
+      "readConcern": "local",
+      "writeConcern": "1",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 48,
+      "writeErrors": 0,
+      "successfulReads": 48,
+      "readErrors": 0,
+      "staleReads": 0,
+      "staleReadPercent": 0.0,
+      "futureOrOverlappingReads": 27,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 0.0,
+      "p95VersionLag": 0.0,
+      "p99VersionLag": 0.0,
+      "maxVersionLag": 0,
+      "p50StalenessMs": 0.0,
+      "p95StalenessMs": 0.0,
+      "p99StalenessMs": 0.0,
+      "readsBeforeFirstCompletedWrite": 1,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 0,
+          "reads": 19,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 1,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 3,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 101,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 103,
+          "reads": 5,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 104,
+          "reads": 6,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 105,
+          "reads": 6,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 107,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 109,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": []
+    },
+    {
+      "runId": "4f99f954-8091-4dda-bd40-2ceb420d498a",
+      "file": "freshness-n3-delayed-w-1-secondary-local-c1-r1-history.jsonl",
+      "readPreference": "secondary",
+      "readConcern": "local",
+      "writeConcern": "1",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 48,
+      "writeErrors": 0,
+      "successfulReads": 48,
+      "readErrors": 0,
+      "staleReads": 7,
+      "staleReadPercent": 14.583333333333334,
+      "futureOrOverlappingReads": 8,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 1,
+      "p95VersionLag": 1,
+      "p99VersionLag": 1,
+      "maxVersionLag": 1,
+      "p50StalenessMs": 105.141792,
+      "p95StalenessMs": 107.506625,
+      "p99StalenessMs": 107.506625,
+      "readsBeforeFirstCompletedWrite": 1,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 0,
+          "reads": 17,
+          "staleReads": 5,
+          "staleReadPercent": 29.41176470588235
+        },
+        {
+          "timeSinceLastWriteMs": 1,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 3,
+          "staleReads": 2,
+          "staleReadPercent": 66.66666666666667
+        },
+        {
+          "timeSinceLastWriteMs": 100,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 101,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 102,
+          "reads": 6,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 103,
+          "reads": 5,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 104,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 105,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 106,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 108,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 111,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 112,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": [
+        {
+          "operationId": "op-28",
+          "clientId": "reader-0",
+          "key": "register-0",
+          "expectedVersion": 13,
+          "observedVersion": 12,
+          "versionLag": 1,
+          "stalenessMs": 106.5195
+        },
+        {
+          "operationId": "op-30",
+          "clientId": "reader-0",
+          "key": "register-0",
+          "expectedVersion": 14,
+          "observedVersion": 13,
+          "versionLag": 1,
+          "stalenessMs": 106.018876
+        },
+        {
+          "operationId": "op-39",
+          "clientId": "reader-0",
+          "key": "register-0",
+          "expectedVersion": 19,
+          "observedVersion": 18,
+          "versionLag": 1,
+          "stalenessMs": 103.960209
+        },
+        {
+          "operationId": "op-51",
+          "clientId": "reader-0",
+          "key": "register-0",
+          "expectedVersion": 25,
+          "observedVersion": 24,
+          "versionLag": 1,
+          "stalenessMs": 103.539583
+        },
+        {
+          "operationId": "op-78",
+          "clientId": "reader-0",
+          "key": "register-0",
+          "expectedVersion": 38,
+          "observedVersion": 37,
+          "versionLag": 1,
+          "stalenessMs": 107.506625
+        }
+      ]
+    },
+    {
+      "runId": "26e331d1-9dc1-48b4-8c6f-1167609ea939",
+      "file": "freshness-n3-delayed-w-majority-primary-linearizable-c1-r1-history.jsonl",
+      "readPreference": "primary",
+      "readConcern": "linearizable",
+      "writeConcern": "majority",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 15,
+      "writeErrors": 0,
+      "successfulReads": 14,
+      "readErrors": 0,
+      "staleReads": 0,
+      "staleReadPercent": 0.0,
+      "futureOrOverlappingReads": 11,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 0.0,
+      "p95VersionLag": 0.0,
+      "p99VersionLag": 0.0,
+      "maxVersionLag": 0,
+      "p50StalenessMs": 0.0,
+      "p95StalenessMs": 0.0,
+      "p99StalenessMs": 0.0,
+      "readsBeforeFirstCompletedWrite": 1,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 0,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 1,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 107,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 199,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 201,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 206,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 208,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 210,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 214,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": []
+    },
+    {
+      "runId": "61375fd8-7978-4976-ab90-aefc20a82bf5",
+      "file": "freshness-n3-delayed-w-majority-primary-local-c1-r1-history.jsonl",
+      "readPreference": "primary",
+      "readConcern": "local",
+      "writeConcern": "majority",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 16,
+      "writeErrors": 0,
+      "successfulReads": 48,
+      "readErrors": 0,
+      "staleReads": 0,
+      "staleReadPercent": 0.0,
+      "futureOrOverlappingReads": 42,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 0.0,
+      "p95VersionLag": 0.0,
+      "p99VersionLag": 0.0,
+      "maxVersionLag": 0,
+      "p50StalenessMs": 0.0,
+      "p95StalenessMs": 0.0,
+      "p99StalenessMs": 0.0,
+      "readsBeforeFirstCompletedWrite": 3,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 0,
+          "reads": 4,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 1,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 3,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 4,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 102,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 103,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 104,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 105,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 106,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 107,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 108,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 109,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 111,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 204,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 206,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 208,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 209,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 210,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 212,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 214,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 215,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 217,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 218,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 225,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 314,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 316,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 319,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 328,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": []
+    },
+    {
+      "runId": "2b95c904-f3df-4c8e-b4c4-8cbdb05625fe",
+      "file": "freshness-n3-delayed-w-majority-secondary-local-c1-r1-history.jsonl",
+      "readPreference": "secondary",
+      "readConcern": "local",
+      "writeConcern": "majority",
+      "networkLatencyMs": 100,
+      "networkJitterMs": 0,
+      "duplicateOperationIds": 0,
+      "invalidTimeIntervals": 0,
+      "successfulWrites": 16,
+      "writeErrors": 0,
+      "successfulReads": 48,
+      "readErrors": 0,
+      "staleReads": 0,
+      "staleReadPercent": 0.0,
+      "futureOrOverlappingReads": 27,
+      "nonMonotonicWrites": 0,
+      "p50VersionLag": 0.0,
+      "p95VersionLag": 0.0,
+      "p99VersionLag": 0.0,
+      "maxVersionLag": 0,
+      "p50StalenessMs": 0.0,
+      "p95StalenessMs": 0.0,
+      "p99StalenessMs": 0.0,
+      "readsBeforeFirstCompletedWrite": 3,
+      "freshnessByWriteAgeMs": [
+        {
+          "timeSinceLastWriteMs": 0,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 1,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 2,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 3,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 4,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 5,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 9,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 102,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 104,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 105,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 106,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 107,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 109,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 111,
+          "reads": 2,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 207,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 208,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 209,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 210,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 211,
+          "reads": 3,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 212,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 214,
+          "reads": 4,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 222,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 310,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 312,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        },
+        {
+          "timeSinceLastWriteMs": 317,
+          "reads": 1,
+          "staleReads": 0,
+          "staleReadPercent": 0.0
+        }
+      ],
+      "staleExamples": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 topologies: [3]
 
 networkProfiles:
-  - { name: delayed, latencyMs: 20, jitterMs: 5 }
+  - { name: delayed, latencyMs: 100, jitterMs: 0 }
 
 writeConcerns: ["1", majority]
 readConcerns: [local, linearizable]

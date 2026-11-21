@@ -13,7 +13,7 @@ dataset:
   initialDocuments: 1000
   documentSizeBytes: 2048
   batchSize: 500
-  registerCount: 20
+  registerCount: 1
 
 workload:
   readRatio: 0.50
