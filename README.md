@@ -63,11 +63,13 @@ Osobny eksperyment świeżości/spójności:
 ./gradlew run --args="--config=config/consistency-experiment.yml"
 ```
 
-Eksperymenty uzupełniające (`maxStalenessSeconds`, Flow Control i chaining):
-
-```bash
-./gradlew run --args="--config=config/supplementary-experiment.yml"
-```
+Eksperymenty uzupełniające (`maxStalenessSeconds`, Flow Control i chaining) są przygotowane
+konfiguracyjnie, ale nie należą do najbliższej serii pomiarów. Pełna macierz nie powinna być teraz
+uruchamiana: `maxStalenessSeconds` zaczyna mieć znaczenie przy opóźnieniu secondary wynoszącym co
+najmniej 90 sekund, Flow Control reaguje na lag liczony w sekundach, a chaining wymaga topologii,
+w której połączenia secondary-secondary są korzystniejsze od połączeń primary-secondary. Każdy
+z tych mechanizmów będzie wymagał później osobnego eksperymentu, który najpierw wywoła warunki jego
+aktywacji.
 
 Każde uruchomienie tworzy nowy katalog `results/.../experiment-YYYYMMDD-HHMMSS`. `summary.jsonl` zawiera metryki i pełne parametry przebiegu,
 a pliki `*-history.jsonl` z eksperymentu spójności zawierają kompletną historię zapisów i odczytów.
