@@ -75,6 +75,8 @@ def analyze_run(path, metadata):
     version_lags = []
     staleness_ms = []
     future_reads = 0
+    reads_before_first_write = 0
+    freshness_by_write_age = defaultdict(lambda: {"reads": 0, "staleReads": 0})
 
     for read in successful_reads:
         writes = writes_by_key.get(read["key"], [])
@@ -83,8 +85,17 @@ def analyze_run(path, metadata):
         latest_completed = writes[position] if position >= 0 else None
         expected = latest_completed["writtenVersion"] if latest_completed else 0
         observed = read.get("observedVersion", -1)
+        is_stale = observed < expected
 
-        if observed < expected:
+        if latest_completed is None:
+            reads_before_first_write += 1
+        else:
+            write_age_ms = max(0, int((read["startedNs"] - latest_completed["endedNs"]) / 1_000_000.0))
+            freshness_by_write_age[write_age_ms]["reads"] += 1
+            if is_stale:
+                freshness_by_write_age[write_age_ms]["staleReads"] += 1
+
+        if is_stale:
             lag = expected - observed
             version_lags.append(lag)
             staleness = (read["endedNs"] - latest_completed["endedNs"]) / 1_000_000.0
@@ -109,11 +120,20 @@ def analyze_run(path, metadata):
     run_id = events[0].get("runId") if events else path.name.removesuffix("-history.jsonl")
     scenario = metadata.get("readScenario") or {}
     network = metadata.get("network") or {}
+    age_rows = []
+    for write_age_ms, counts in sorted(freshness_by_write_age.items()):
+        age_rows.append({
+            "timeSinceLastWriteMs": write_age_ms,
+            "reads": counts["reads"],
+            "staleReads": counts["staleReads"],
+            "staleReadPercent": 100.0 * counts["staleReads"] / counts["reads"],
+        })
     return {
         "runId": run_id,
         "file": path.name,
         "readPreference": scenario.get("preference"),
         "readConcern": scenario.get("concern"),
+        "writeConcern": metadata.get("writeConcern"),
         "networkLatencyMs": network.get("latencyMs"),
         "networkJitterMs": network.get("jitterMs"),
         "duplicateOperationIds": duplicate_operation_ids,
@@ -133,6 +153,8 @@ def analyze_run(path, metadata):
         "p50StalenessMs": percentile(staleness_ms, 0.50),
         "p95StalenessMs": percentile(staleness_ms, 0.95),
         "p99StalenessMs": percentile(staleness_ms, 0.99),
+        "readsBeforeFirstCompletedWrite": reads_before_first_write,
+        "freshnessByWriteAgeMs": age_rows,
         "staleExamples": stale_examples,
     }
 
@@ -196,6 +218,7 @@ def main():
         "--report-only", action="store_true",
         help="Print results without returning a failing exit code when acceptance checks fail",
     )
+    parser.add_argument("--output", type=Path, help="Also write the JSON report to this file")
     args = parser.parse_args()
 
     summaries = load_summaries(args.directory)
@@ -209,7 +232,11 @@ def main():
         rows.append(analyze_run(path, summaries.get(run_id, {})))
 
     acceptance = acceptance_report(rows)
-    print(json.dumps({"acceptance": acceptance, "runs": rows}, indent=2, ensure_ascii=False))
+    report = json.dumps({"acceptance": acceptance, "runs": rows}, indent=2, ensure_ascii=False)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(report + "\n", encoding="utf-8")
+    print(report)
     if not args.report_only and not acceptance["passed"]:
         sys.exit(1)
 

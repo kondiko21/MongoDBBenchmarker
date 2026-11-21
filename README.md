@@ -37,6 +37,8 @@ Benchmark nie wpisuje do historii gotowego `versionLag`. Niezależny skrypt offl
 dla każdego odczytu najnowszy udany zapis tego samego klucza zakończony nie później niż rozpoczęcie
 odczytu. Odczyt jest nieaktualny wyłącznie wtedy, gdy jego `observedVersion` jest od tej wersji
 mniejsza. Zapis nakładający się czasowo na odczyt nie jest używany jako punkt odniesienia.
+Analizator oblicza także dla każdego odczytu czas od ostatniego zakończonego zapisu tego samego
+klucza i raportuje prawdopodobieństwo nieaktualnego odczytu w funkcji tego czasu.
 
 
 ## Uruchomienie
