@@ -98,8 +98,10 @@ def analyze_run(path, metadata):
         if is_stale:
             lag = expected - observed
             version_lags.append(lag)
-            staleness = (read["endedNs"] - latest_completed["endedNs"]) / 1_000_000.0
-            staleness_ms.append(staleness)
+            staleness = None
+            if latest_completed is not None:
+                staleness = (read["endedNs"] - latest_completed["endedNs"]) / 1_000_000.0
+                staleness_ms.append(staleness)
             if len(stale_examples) < 5:
                 stale_examples.append({
                     "operationId": read["operationId"],

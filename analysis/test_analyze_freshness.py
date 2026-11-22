@@ -32,6 +32,16 @@ class FreshnessAnalyzerTest(unittest.TestCase):
         self.assertEqual(1, row["readsBeforeFirstCompletedWrite"])
         self.assertEqual([], row["freshnessByWriteAgeMs"])
 
+    def test_missing_initial_register_is_stale_without_staleness_time(self):
+        row = self.analyze([
+            self.event("op-1", "read", "reader-0", 1_000_000, 2_000_000, observedVersion=-1),
+        ], "secondary", "local", 20)
+
+        self.assertEqual(1, row["staleReads"])
+        self.assertEqual(1, row["readsBeforeFirstCompletedWrite"])
+        self.assertEqual(0.0, row["p50StalenessMs"])
+        self.assertIsNone(row["staleExamples"][0]["stalenessMs"])
+
     def test_acceptance_requires_stale_secondary_and_clean_primary(self):
         secondary = self.analyze([
             self.event("op-1", "write", "writer-0", 1, 10, writtenVersion=1),

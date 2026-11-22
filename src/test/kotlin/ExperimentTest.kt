@@ -2,6 +2,7 @@ package org.example
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import java.io.File
 
@@ -61,10 +62,12 @@ class ExperimentTest {
 
         val script = requireNotNull(networkScript(1, 3, profile))
 
+        assertTrue(script.contains("priomap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"))
         assertTrue(script.contains("delay 5ms"))
         assertTrue(script.contains("dst 172.28.0.12/32"))
         assertTrue(script.contains("delay 50ms"))
         assertTrue(script.contains("dst 172.28.0.13/32"))
+        assertFalse(script.contains("dst 172.28.0.20/32"))
         assertEquals(3, nodePairs(3).size)
         assertEquals(10, nodePairs(5).size)
     }
@@ -119,6 +122,19 @@ class ExperimentTest {
 
         assertEquals(0, result.staleReads)
         assertEquals(1, result.futureReads)
+    }
+
+    @Test
+    fun `missing initial register is stale without a write age`() {
+        val history = listOf(
+            HistoryEvent(1, "read", "reader-0", "register-0", 10, 20, -1, "success")
+        )
+
+        val result = analyzeHistory(history)
+
+        assertEquals(1, result.staleReads)
+        assertEquals(listOf(1L), result.versionLags)
+        assertTrue(result.stalenessMs.isEmpty())
     }
 
     @Test

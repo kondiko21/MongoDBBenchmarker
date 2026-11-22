@@ -56,7 +56,9 @@ fun analyzeHistory(events: Collection<HistoryEvent>): FreshnessAnalysis {
             observedVersion < expectedVersion -> {
                 stale++
                 versionLags += expectedVersion - observedVersion
-                staleness += (read.endedNs - requireNotNull(latestCompleted).endedNs) / 1_000_000.0
+                if (latestCompleted != null) {
+                    staleness += (read.endedNs - latestCompleted.endedNs) / 1_000_000.0
+                }
             }
             observedVersion > expectedVersion -> future++ // The read overlapped a write; this is not a stale read.
         }

@@ -142,7 +142,13 @@ internal fun networkScript(node: Int, dataNodes: Int, profile: NetworkProfile): 
         if (latency == 0 && jitter == 0) null else Triple(peer, latency, jitter)
     }
     if (delayedPeers.isEmpty()) return null
-    val commands = mutableListOf("tc qdisc add dev eth0 root handle 1: prio bands 16")
+    // Keep all unmatched traffic (including benchmark clients) in the first,
+    // non-delayed band. Explicit destination filters below move only
+    // replica-to-replica traffic to bands with netem attached.
+    val defaultBandMap = List(16) { "0" }.joinToString(" ")
+    val commands = mutableListOf(
+        "tc qdisc add dev eth0 root handle 1: prio bands 16 priomap $defaultBandMap"
+    )
     delayedPeers.forEachIndexed { index, (peer, latency, jitterMs) ->
         val band = index + 2
         val handle = (index + 2) * 10
